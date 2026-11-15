@@ -56,14 +56,13 @@ public class Main {
 
     private static ResultadoSimulacao rodarTeste(TipoAlgoritmo tipo, int quantum,
                                                  List<Processo> carga, long atrasoMs) {
-        String nome = (tipo == TipoAlgoritmo.ROUND_ROBIN) ? "RR (q=" + quantum + ")" : tipo.toString();
+        Escalonador escalonador = Escalonador.criar(tipo, quantum);
         System.out.println("\n==================================================================");
-        System.out.println("TESTANDO ALGORITMO: " + nome);
+        System.out.println("TESTANDO ALGORITMO: " + escalonador.getNome());
         System.out.println("==================================================================");
 
-        Escalonador escalonador = new Escalonador(tipo, quantum);
         CPU cpu = new CPU(escalonador, atrasoMs);
-        ResultadoSimulacao resultado = cpu.executarSimulacao(nome, carga);
+        ResultadoSimulacao resultado = cpu.executarSimulacao(carga);
         resultado.imprimirDetalhes();
         return resultado;
     }

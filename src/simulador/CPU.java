@@ -15,7 +15,8 @@ public class CPU {
         this.atrasoPorCicloMs = atrasoPorCicloMs;
     }
 
-    public ResultadoSimulacao executarSimulacao(String nomeAlgoritmo, List<Processo> processosOriginais) {
+    public ResultadoSimulacao executarSimulacao(List<Processo> processosOriginais) {
+        String nomeAlgoritmo = escalonador.getNome();
         // Clona os processos para garantir que usamos exatamente as mesmas características
         List<Processo> todosProcessos = new ArrayList<>();
         for (Processo p : processosOriginais) {
@@ -47,11 +48,17 @@ public class CPU {
                     ordemExecucao.add(executando.getId());
                     if (anterior != null) {
                         trocas++;
+                        if (!anterior.terminou()) {
+                            System.out.printf("            >> P%d sai da CPU (quantum esgotado) e volta pro fim da fila%n",
+                                    anterior.getId());
+                        }
                     }
+                    System.out.printf("            >> P%d assume a CPU%n", executando.getId());
                     anterior = executando;
                 }
+                // Cada ciclo executa (decrementa) uma instrução do processo
                 executando.executarInstrucao();
-                escalonador.incrementarTickQuantum();
+                escalonador.registrarCicloExecutado();
 
                 if (executando.terminou()) {
                     executando.setTempoTermino(tempoAtual + 1);
@@ -72,7 +79,9 @@ public class CPU {
     private int admitirChegadas(List<Processo> todos, int index, int tempoAtual) {
         int i = index;
         while (i < todos.size() && todos.get(i).getTempoChegada() <= tempoAtual) {
-            escalonador.adicionarProcesso(todos.get(i));
+            Processo chegou = todos.get(i);
+            escalonador.adicionarProcesso(chegou);
+            System.out.printf("            >> %s chegou na fila de prontos%n", chegou);
             i++;
         }
         return i;

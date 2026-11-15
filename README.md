@@ -8,8 +8,8 @@ Todos os algoritmos rodam com a mesma lista de processos (gerada com seed fixa 4
 
 - `Processo` - id, instruções restantes, prioridade (1 a 5, 5 é a maior) e tempo de chegada
 - `GeradorDeProcessos` - gera os processos com 10 a 50 instruções e prioridade aleatória
-- `Escalonador` - fila de prontos e escolha do próximo processo de acordo com o algoritmo
-- `CPU` - executa uma instrução por ciclo e mostra o que está executando, aguardando e finalizado
+- `Escalonador` - classe abstrata com a fila de prontos e a escolha do próximo processo. Cada algoritmo é uma subclasse: `EscalonadorFCFS`, `EscalonadorSJF`, `EscalonadorPrioridade` e `EscalonadorRoundRobin`
+- `CPU` - executa (decrementa) uma instrução por ciclo, com um sleep entre os ciclos, e mostra no console o que está executando, aguardando e finalizado, além de quando um processo chega ou sai da CPU
 - `ResultadoSimulacao` - calcula tempo médio de espera, retorno e trocas de processo
 - `Main` - roda todos os testes e mostra a tabela comparativa no final
 
