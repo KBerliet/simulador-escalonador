@@ -65,6 +65,13 @@ public class CPU {
                     finalizados.add(executando);
                     finalizouAgora = true;
                 }
+            } else {
+                // CPU ociosa: o próximo processo que chegar não "toma" a CPU de ninguém,
+                // então não conta como troca de processo.
+                if (anterior != null) {
+                    System.out.println("            >> CPU fica ociosa (nenhum processo pronto)");
+                }
+                anterior = null;
             }
 
             imprimirCiclo(tempoAtual, executando, finalizouAgora, finalizados);
