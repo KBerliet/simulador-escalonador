@@ -50,3 +50,44 @@ Por padrão cada ciclo tem uma pausa de 100 ms pra dar pra acompanhar. Pra mudar
 ```
 java -cp out simulador.Main 0
 ```
+
+---
+
+# Fase 2 - Simulador de Alocação de Memória
+
+Pacote `memoria` (em `src/memoria`). Compara os algoritmos First Fit, Next Fit, Best Fit e Worst Fit numa memória de 1.000 unidades representada por uma lista encadeada.
+
+## Classes
+
+- `Processo` - ID único e incremental e tamanho (10 a 50 unidades)
+- `GeradorDeProcessos` - gera os processos com ID incremental e tamanho aleatório, a partir de uma seed
+- `Bloco` - nó da lista encadeada: início, tamanho, processo (ou livre) e o próximo nó
+- `Memoria` - a lista encadeada ordenada por endereço. `alocar` divide o bloco livre (a sobra vira um novo nó livre) e `desalocar` libera o bloco e une com os vizinhos livres
+- `AlgoritmoAlocacao` - classe abstrata. Cada algoritmo é uma subclasse que define como percorre a lista:
+  - `FirstFit` - primeiro bloco livre que couber, a partir do início
+  - `NextFit` - igual ao First Fit, mas continua de onde parou na última alocação (lista circular)
+  - `BestFit` - menor bloco livre que couber (percorre a lista inteira, para antes só se achar um encaixe exato)
+  - `WorstFit` - maior bloco livre (percorre a lista inteira)
+- `Simulacao` - uma execução de 100 segundos com a memória vazia no início
+- `ColetorMetricas` / `MetricasExecucao` - coletam as métricas de uma execução e calculam a média das 100
+- `Main` - roda as 100 execuções de cada algoritmo e mostra a tabela comparativa
+
+## Regras da simulação
+
+- A cada segundo: 2 processos novos tentam ser alocados; depois 1 ou 2 processos alocados são sorteados e removidos (no máximo os que existem).
+- Se nenhum bloco livre contíguo couber o processo, ele é descartado.
+- Cada algoritmo roda 100 vezes. A execução *i* usa a seed `42 + i` nos quatro algoritmos, então todos recebem a mesma sequência de processos e o mesmo sorteio de remoções.
+- As métricas de memória (ocupação, blocos livres, maior bloco livre) são medidas ao fim de cada segundo e tiradas a média.
+- **Blocos examinados**: cada nó da lista visitado na busca, livre ou ocupado, porque a lista mistura os dois.
+- **Fragmentação externa**: `1 - maior bloco livre / espaço livre total`. Também é contado quantos processos foram descartados **mesmo havendo espaço livre total suficiente**, o que só acontece por fragmentação externa.
+
+## Como rodar
+
+```
+javac -encoding UTF-8 -d out src/memoria/*.java
+java -cp out memoria.Main                      # 100 execuções de cada algoritmo + tabela
+java -cp out memoria.Main demo BEST_FIT 300    # uma execução mostrando a memória a cada segundo (300 ms de pausa)
+java -cp out memoria.TesteMemoria              # testes da lista encadeada e dos algoritmos
+```
+
+No modo `demo`, o algoritmo pode ser `FIRST_FIT`, `NEXT_FIT`, `BEST_FIT` ou `WORST_FIT`. O mapa mostra 1 caractere a cada 10 unidades (`#` ocupado, `.` livre).
